@@ -412,18 +412,20 @@ function moonChart(){const box=$('mc'),W=Math.max(300,Math.round(box.clientWidth
  box.replaceChildren(g);$('mct').textContent=`${Mo+1}월은 ${top.i}일에 물살이 가장 세요(${top.p}%). ${b?(b[1]?`${b[0]} ${b[1]}일 뒤`:`${b[0]}날`)+(np?`이고, ${np.i}일에 달이 가장 가까워져서 더 세요.`:'이에요.'):''}`}
 /* 날씨: Firecrawl 커넥터로 Open-Meteo 예보를 읽고 prefs/wx-*에 저장 */
 const WP={7:[['새만금',35.73,126.55],['격포',35.62,126.47],['시화방조제',37.3,126.6],['서산 삼길포',37,126.45],['목포',34.78,126.38]],8:[['죽변',37.055,129.42],['후포',36.68,129.46],['포항 호미곶',36.08,129.57],['부산',35.1,129.1],['통영',34.83,128.43],['여수',34.73,127.75],['제주',33.52,126.53]]};
-let wx={},wxPick={},wBusy='',wMsg='';try{wxPick=JSON.parse(localStorage.getItem('wxPick'))||{}}catch{}
+const wTried=new Set();let wx={},wxPick={},wBusy='',wMsg='';try{wxPick=JSON.parse(localStorage.getItem('wxPick'))||{}}catch{}
 const wId=(la,lo)=>'wx-'+la.toFixed(2).replace('.','_')+'-'+lo.toFixed(2).replace('.','_'),wPlaces=k=>[...WP[k],...mine.filter(s=>(seaOf(s.la,s.lo)==='w')===(k===7)).map(s=>['내 포인트: '+s.n,s.la,s.lo])].map(([n,la,lo])=>({n,la,lo,id:wId(la,lo)})),wPlace=()=>{const a=wPlaces(calK);return a.find(x=>x.id===wxPick[calK])||a[0]};
 const dig=v=>{if(v==null)return null;if(typeof v==='string'){const t=v.trim().replace(/^```(?:json)?\s*/,'').replace(/\s*```$/,'');if(!/^[[{]/.test(t))return null;try{return dig(JSON.parse(t))}catch{return null}}if(typeof v!=='object')return null;if(Array.isArray(v.daily?.time))return v.daily;for(const x of Array.isArray(v)?v:[v.payload,v.markdown,v.data,v.text,v.content,v.result]){const r=dig(x);if(r)return r}return null};
 const WK=['weather_code','temperature_2m_max','temperature_2m_min','rain_sum','showers_sum','snowfall_sum','precipitation_probability_max','wind_speed_10m_max','wind_gusts_10m_max','wind_direction_10m_dominant'];
-async function loadWx(force){const p=wPlace(),c=wx[p.id];if(wBusy||!force&&c&&c.v===3&&Date.now()-c.at<216e5)return;wBusy=p.id;wMsg='';drawWx();
+async function loadWx(force){const p=wPlace(),c=wx[p.id];if(wBusy||!force&&c&&c.v===3&&Date.now()-c.at<216e5)return;wTried.add(p.id);wBusy=p.id;wMsg='';drawWx();
  try{const mcp=await window.claude?.use?.('mcp');if(!mcp)throw{code:'none'};
   const res=await mcp.callTool('Firecrawl','firecrawl_scrape',{url:`https://api.open-meteo.com/v1/forecast?latitude=${p.la.toFixed(3)}&longitude=${p.lo.toFixed(3)}&daily=${WK.join(',')}&wind_speed_unit=ms&timezone=Asia%2FSeoul&past_days=31&forecast_days=16`,objective:'Daily weather forecast for a personal fishing calendar',maxAge:36e5}),d=dig(res);
   if(!d)throw{code:'shape'};const days={};d.time.forEach((t,i)=>{if(/^\d{4}-\d\d-\d\d$/.test(t))days[t]=WK.map(k=>{const v=d[k]?.[i];return typeof v==='number'?v:null})});
   try{const m=dig(await mcp.callTool('Firecrawl','firecrawl_scrape',{url:`https://marine-api.open-meteo.com/v1/marine?latitude=${p.la.toFixed(3)}&longitude=${p.lo.toFixed(3)}&daily=wave_height_max,wave_period_max,sea_surface_temperature_mean&timezone=Asia%2FSeoul&past_days=31&forecast_days=16&cell_selection=sea`,objective:'Daily wave height and sea temperature forecast for a personal fishing calendar',maxAge:36e5}));m?.time.forEach((t,i)=>{if(days[t])for(const k of['wave_height_max','wave_period_max','sea_surface_temperature_mean']){const x=m[k]?.[i];days[t].push(typeof x==='number'?x:null)}})}catch{}
   const v={at:Date.now(),v:3,days};wx[p.id]=v;db?.doc('prefs/'+p.id).set(v).catch(()=>{})}
  catch(e){wMsg=e?.code==='none'?'이 화면에서는 날씨를 새로 받을 수 없어요. claude.ai에서 이 페이지를 열어 주세요.':/grant|denied|consent/.test(e?.code||'')?'Firecrawl 연결 사용을 허용해야 날씨를 받을 수 있어요. 새로고침을 눌러 다시 허용해 주세요.':/connect|server/.test(e?.code||'')?'Claude에 Firecrawl이 연결되어 있지 않아 날씨를 받지 못했어요.':'날씨를 받지 못했어요. 잠시 뒤 새로고침을 눌러 주세요.'}
- wBusy='';cal()}
+ wBusy='';cal();autoWx()}
+/* 저장한 포인트나 예보가 늦게 도착해 고른 곳이 바뀌면 그곳 예보를 한 번 더 받음 */
+const autoWx=()=>{if($('v-tide').hidden||wBusy)return;const id=wPlace().id;if(wTried.has(id))return;loadWx();loadTd()};
 /* 만조·간조: 가장 가까운 예보 지점의 한 달 표를 바다타임에서 읽어 prefs/td-지점-달에 저장. 예보값이라 한 번 받으면 다시 받지 않음 */
 let stations=[],td={},tBusy='',tMsg='',tTm=0;
 const nearSt=(la,lo)=>stations.reduce((b,x)=>{const k=km([la,lo],[x[2],x[3]]);return!b||k<b.k?{id:x[0],n:x[1],k}:b},null),tdId=(st,d)=>`td-${st.id}-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}`;
@@ -562,8 +564,8 @@ $('pickok').onclick=()=>{const c=map.getCenter();pick(false);spotForm({la:c.lat,
 (async()=>{
  try{db=await window.claude?.use?.('db')||null}catch{}
  if(!db){$('nst').textContent='저장소에 연결하지 못해 노트를 불러오지 못했어요. 새로고침해 주세요.';return}
- db.collection('spots').onSnapshot(s=>{mine=s.docs.map(d=>({...d.data(),id:d.id})).filter(s=>isFinite(s.la)&&isFinite(s.lo)&&s.la!=null).map(s=>({...s,my:1,t:TYPE[s.t]?s.t:'b'}));draw();if(spots.length&&!cur&&!$('g-n'))list()},()=>{});
- db.collection('prefs').onSnapshot(s=>{const d=s.docs.find(d=>d.id==='tabs');if(d)setOrder(d.data().order);const c=s.docs.find(d=>d.id==='combos');if(c&&Array.isArray(c.data().items)){combos=c.data().items;drawCombo()}gotChats(s.docs);for(const d of s.docs)if(d.id.startsWith('wx-')&&d.data().days&&!(wx[d.id]?.at>=d.data().at))wx[d.id]=d.data();else if(d.id.startsWith('td-')&&d.data().days)td[d.id]??=d.data();cal()},()=>{});
+ db.collection('spots').onSnapshot(s=>{mine=s.docs.map(d=>({...d.data(),id:d.id})).filter(s=>isFinite(s.la)&&isFinite(s.lo)&&s.la!=null).map(s=>({...s,my:1,t:TYPE[s.t]?s.t:'b'}));draw();if(spots.length&&!cur&&!$('g-n'))list();cal();autoWx()},()=>{});
+ db.collection('prefs').onSnapshot(s=>{const d=s.docs.find(d=>d.id==='tabs');if(d)setOrder(d.data().order);const c=s.docs.find(d=>d.id==='combos');if(c&&Array.isArray(c.data().items)){combos=c.data().items;drawCombo()}gotChats(s.docs);for(const d of s.docs)if(d.id.startsWith('wx-')&&d.data().days&&!(wx[d.id]?.at>=d.data().at))wx[d.id]=d.data();else if(d.id.startsWith('td-')&&d.data().days)td[d.id]??=d.data();cal();autoWx()},()=>{});
  const nfail=()=>{$('nst').textContent='노트를 불러오지 못했어요. 새로고침해 주세요.'};
  for(const[c,f]of[['notes',a=>notes=a.sort((x,y)=>x.ord-y.ord)]])db.collection(c).onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));nloaded++;$('nst').textContent=notes.length?'이 브라우저에 저장된 노트예요. + 추가와 수정으로 직접 고칠 수 있어요.':'아직 노트가 없어요. 위의 불러오기로 Claude에서 받은 데이터 파일을 넣어 주세요.';drawNotes();if(!$('v-reel').hidden)drawReel();if(pend&&notes.length){const p=pend;pend=null;editRow(p.gid,p.orig?JSON.parse(p.orig):null,p.v)}},nfail);})();
 
