@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1220);--ink:light-dark(#141821,#eef1f8);--soft:light-dark(#5b6272,#a3abbd);--line:light-dark(#e3e6ee,#252c3f);--card:light-dark(#f4f6fb,#151b2e);--blue:light-dark(#1f4fd8,#1a3fae);--link:light-dark(#1f4fd8,#8fb0ff);--acc:light-dark(#e8452c,#ff7a5c);--accfill:#d63a22;--accbg:light-dark(#fdeae6,#3a1d18);
+:root{--d1:#bfe3ff;--d2:#5b9bf0;--d3:#1b3f9e;color-scheme:light dark;--bg:light-dark(#ffffff,#0d1220);--ink:light-dark(#141821,#eef1f8);--soft:light-dark(#5b6272,#a3abbd);--line:light-dark(#e3e6ee,#252c3f);--card:light-dark(#f4f6fb,#151b2e);--blue:light-dark(#1f4fd8,#1a3fae);--link:light-dark(#1f4fd8,#8fb0ff);--acc:light-dark(#e8452c,#ff7a5c);--accfill:#d63a22;--accbg:light-dark(#fdeae6,#3a1d18);
 --sea:light-dark(#cfe0fb,#0f1d42);--land:light-dark(#ffffff,#242d47);--coast:light-dark(#7d95c9,#5f76ad);--bord:light-dark(#dfe4ef,#343e5c);--bw:light-dark(#6f86b8,#7f93c4);--rock:light-dark(#8a4b12,#ffb469);--dyke:light-dark(#0c7a6b,#4fd1bd);--port:light-dark(#1f4fd8,#8fb0ff);--pier:light-dark(#6a35c9,#c0a2ff);--zone:light-dark(#141821,#ffffff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -66,7 +66,7 @@ main.wrap{padding-top:20px;padding-bottom:64px}
 .leaflet-control-attribution{font-size:11px}.leaflet-bar a{width:40px!important;height:40px!important;line-height:40px!important;background:var(--bg);color:var(--ink);border-color:var(--line)}.leaflet-control-attribution.leaflet-control{background:var(--bg);color:var(--soft)}.leaflet-control-attribution a{color:var(--link)}
 .leaflet-control-scale-line{background:var(--bg);color:var(--ink);border-color:var(--soft);text-shadow:none}
 .lb{white-space:nowrap;pointer-events:none!important;font-size:12.5px;font-weight:600;color:var(--soft);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land)}
-.lb span{position:absolute;transform:translate(-50%,-50%)}.lb.sp{color:var(--ink);font-weight:700}.lb.sp span{transform:translate(11px,-50%)}.lb.me{color:var(--acc)}.lb.big{font-size:14px;letter-spacing:.02em}
+.lb span{position:absolute;transform:translate(-50%,-50%)}.lb.sp{color:var(--ink);font-weight:700}.lb.sp span{transform:translate(11px,-50%)}.lb.me{color:var(--acc)}.lb.lb.dp{font-size:15px;font-weight:800;color:#10182b;text-shadow:none}.lb.lb.dk{color:#fff}.lb.lf span{transform:translate(calc(-100% - 7px),-50%)}.lb.lf{font-size:14px}.lb.big{font-size:14px;letter-spacing:.02em}
 aside{display:flex;flex-direction:column;gap:12px;height:min(74vh,760px);min-height:460px}
 #panel{overflow-y:auto;flex:1;background:var(--card);border-radius:16px;padding:16px}
 .row{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 2px;line-height:1.35;font-weight:700}
@@ -349,7 +349,7 @@ let day=pd(ymd(new Date())),spots=[],zones=[],bws=[],labels=[],mine=[],db=null,c
 const on={h:1,b:1,r:1,s:1,w:1,z:1,m:1};
 const CH=[['m','내 포인트','--acc'],['r','갯바위','--rock'],['b','방파제','--pier'],['s','방조제','--dyke'],['h','항구','--port'],['z','금지·통제','--zone'],['w','작은 방파제','--bw']];
 for(const[k,n,c]of CH)$('chips').append(el('button',{class:'chip',type:'button','aria-pressed':'true',c:`var(${c})`,on(e){on[k]=!on[k];e.currentTarget.setAttribute('aria-pressed',!!on[k]);draw()}},el('i'),n));
-for(const[n,b]of[['전국',[[33.1,125.2],[38.6,130]]],['서해',[[35.1,125.9],[37.5,126.9]]],['남해',[[34,126.2],[35.2,129.2]]],['동해',[[35.1,128.4],[38.6,129.7]]],['제주',[[33.1,126.1],[33.6,127]]],['울릉',[[37.43,130.76],[37.57,130.95]]]])$('go').append(el('button',{type:'button',on(){map?.fitBounds(b)}},n));
+for(const[n,b]of[['전국',[[33.1,125.2],[38.6,130]]],['서해',[[35.1,125.9],[37.5,126.9]]],['새만금',[[35.842,126.485],[35.94,126.54]]],['남해',[[34,126.2],[35.2,129.2]]],['동해',[[35.1,128.4],[38.6,129.7]]],['제주',[[33.1,126.1],[33.6,127]]],['울릉',[[37.43,130.76],[37.57,130.95]]]])$('go').append(el('button',{type:'button',on(){map?.fitBounds(b)}},n));
 
 /* 탭 */
 const tabs=['map','notes','chat','reel','tide','rules','limits'];
@@ -496,21 +496,25 @@ $('lcs').onchange=()=>{$('lcv').value='';sizeCk()};$('lcv').oninput=sizeCk;$('lq
 /* 패널 */
 const colorOf=s=>s.my?'var(--acc)':s.z?'var(--zone)':s.bw?'var(--bw)':`var(${TYPE[s.t][1]})`;
 const kind=s=>s.z?'출입통제 · '+s.k:(TYPE[s.t]||['방파제'])[0]+(s.s?' · '+SEA[s.s]:'');
+/* 새만금 4호 방조제(야미도~비응항) 구간별 수심과 표지 번호. 사용자가 준 그림을 OpenStreetMap 도로 선에 맞춰 옮긴 것이라 자리는 대략 */
+const SMN='수심은 받은 그림을 옮긴 값이고 어느 물때 기준인지는 적혀 있지 않았어요. 번호 자리는 300m쯤 어긋날 수 있으니 현장 표지판을 따르세요.',SMC={'1~3m':'--d1','2~3m':'--d1','4~8m':'--d2','6m':'--d2','8~9m':'--d3'};
+const SMS=[["4-01 ~ 4-10","2~3m",[[35.84737,126.49701],[35.85591,126.50023],[35.85833,126.4914],[35.84858,126.48781]]],["4-10 ~ 4-26","4~8m",[[35.85591,126.50023],[35.8707,126.50636],[35.87308,126.4975],[35.85833,126.4914]]],["4-26 ~ 4-59","8~9m",[[35.8707,126.50636],[35.90067,126.51868],[35.90307,126.50983],[35.87308,126.4975]]],["4-59 ~ 4-80","2~3m",[[35.90067,126.51868],[35.90847,126.52188],[35.91087,126.51304],[35.90307,126.50983]]],["4-80 ~ 4-83","6m",[[35.90847,126.52188],[35.91602,126.525],[35.91842,126.51616],[35.91087,126.51304]]],["4-83 ~ 4-101","1~3m",[[35.91602,126.525],[35.93401,126.53232],[35.93546,126.52317],[35.91842,126.51616]]]].map(([r,d,p])=>({n:'새만금 '+r,d,p,t:'s',s:'w',a:'앞바다 수심 '+d,note:SMN,la:(p[0][0]+p[2][0])/2,lo:(p[0][1]+p[2][1])/2}));
+const SMP=[["4-01",35.84807,126.49789,"야돌 라인, 야미도 쪽 끝","2~3m"],["4-07",35.85299,126.49976,"야돌 라인","2~3m"],["4-10",35.85803,126.50182,"야돌 라인","2~3m와 4~8m 경계"],["4-17",35.86331,126.50403,"야돌 라인","4~8m"],["4-26",35.86935,126.5065,"야돌 라인, 돌고래쉼터 앞","4~8m와 8~9m 경계"],["4-43~45",35.88646,126.51355,"해돌 라인 (4-43, 4-45)","8~9m"],["4-54",35.89232,126.51601,"해돌 라인, 해넘이휴게소 앞","8~9m"],["4-59",35.89914,126.51875,"비해 라인","8~9m와 2~3m 경계"],["4-80",35.90984,126.52315,"비해 라인","2~3m와 6m 경계"],["4-83",35.91452,126.52508,"비해 라인","6m와 1~3m 경계"],["4-101",35.9322,126.53235,"비해 라인, 비응항 쪽 끝","1~3m"]].map(([k,la,lo,a,d])=>({n:'새만금 '+k,k,la,lo,t:'s',s:'w',a:a+' · 수심 '+d,note:SMN}));
 const BT={낚:['낚시통제구역','이 구역에서 낚시하면 300만 원 이하의 과태료 대상이에요.'],출:['출입통제구역','들어가기만 해도 최대 100만 원, 2027년 5월 13일부터는 최대 300만 원의 과태료 대상이에요.']};
 const banBox=(b,who)=>el('div',{class:'warn'},el('b',{},(who?who+' ':'')+(b.lv===2?'전체 낚시 금지. ':'일부 구간 '+(b.k==='출'?'출입 금지. ':'낚시 금지. '))),`${b.d}. ${BT[b.k][0]}이라 ${BT[b.k][1]} `,el('a',{href:'https://banakk.com/pages/banarea/list.php'},'금지구역 자료'));
 const rowOf=(s,x)=>el('button',{type:'button',class:'row',c:colorOf(s),on(){open(s,true)}},el('i'),s.n,s.ban?el('span',{style:'color:var(--acc);font-size:13.5px'},s.ban.lv===2?'  낚시 금지':'  일부 금지'):null,el('small',{},[kind(s),s.a,x].filter(Boolean).join(' · ')));
 function list(){cur=null;const q=$('q').value.trim().replace(/\s/g,'');const P=$('panel');
- if(q){const r=[...mine,...spots,...zones].filter(s=>(s.n+(s.a||'')+(s.note||'')).replace(/\s/g,'').includes(q));
+ if(q){const r=[...mine,...spots,...SMP,...zones].filter(s=>(s.n+(s.a||'')+(s.note||'')).replace(/\s/g,'').includes(q));
   P.replaceChildren(el('h3',{},r.length?`검색 결과 ${r.length}곳`:found.length?'찾은 위치':'찾는 포인트가 없어요'),...r.slice(0,60).map(s=>rowOf(s)));
   if(!r.length||findMsg||finding)P.append(el('p',{class:'small',role:'status'},finding?`"${finding.q}" 위치를 지도 자료에서 찾는 중이에요.`:findMsg||'이 지도에는 아직 없어요. Enter나 아래 버튼을 누르면 위치를 찾아 내 포인트로 추가해요.'));
   if(finding)P.append(el('button',{type:'button',on(){finding.ctl.abort()}},'그만 찾기'));
   else{P.append(...found.map(x=>el('div',{class:'df'},el('div',{},el('b',{},x.n),el('p',{},x.d)),el('button',{type:'button','aria-label':x.n+' 추가',async on(e){e.currentTarget.disabled=true;await addFound(x)}},'추가'))));if(!found.length)P.append(el('button',{type:'button',class:r.length?'':'pri',on(){findPlace()}},r.length?'다른 곳에서 더 찾기':'위치 찾아서 추가'))}return}
- const c=map.getCenter(),b=map.getBounds(),here=[...mine,...spots].filter(s=>on[s.my?'m':s.t]&&b.contains([s.la,s.lo])).map(s=>[km([c.lat,c.lng],[s.la,s.lo]),s]).sort((x,y)=>x[0]-y[0]);
+ const c=map.getCenter(),b=map.getBounds(),here=[...mine,...spots,...(map.getZoom()>=12?SMP:[])].filter(s=>on[s.my?'m':s.t]&&b.contains([s.la,s.lo])).map(s=>[km([c.lat,c.lng],[s.la,s.lo]),s]).sort((x,y)=>x[0]-y[0]);
  P.replaceChildren(el('h3',{},`지도 안 포인트 ${here.length}곳`),el('p',{class:'small',style:'margin:0 0 6px'},'지도 가운데에서 가까운 순서예요.'),...here.slice(0,40).map(([,s])=>rowOf(s)))}
 /* 이름으로 위치 찾기: OpenStreetMap(Nominatim)을 Firecrawl로 읽고, 없으면 Claude가 웹에서 찾음 */
 let finding=null,findMsg='',found=[];
 $('q').oninput=()=>{findMsg='';found=[];list()};
-$('q').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.code!=='Enter'&&e.code!=='NumpadEnter')return;setTimeout(()=>{const q=$('q').value.trim().replace(/\s/g,'');if(!q||finding||!map)return;const all=[...mine,...spots,...zones],f=x=>x.replace(/\s/g,''),r=all.filter(s=>f(s.n).includes(q)),x=r.find(s=>f(s.n)===q)||(r.length===1&&f(r[0].n).startsWith(q)?r[0]:null);if(x){open(x,true);return}const w=all.filter(s=>f(s.n+(s.a||'')+(s.note||'')).includes(q));if(w.length)map.fitBounds(w.map(s=>[s.la,s.lo]),{padding:[50,50],maxZoom:13});else findPlace()},60)});
+$('q').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.code!=='Enter'&&e.code!=='NumpadEnter')return;setTimeout(()=>{const q=$('q').value.trim().replace(/\s/g,'');if(!q||finding||!map)return;const all=[...mine,...spots,...SMP,...zones],f=x=>x.replace(/\s/g,''),r=all.filter(s=>f(s.n).includes(q)),x=r.find(s=>f(s.n)===q||s.k===q&&!s.z)||(r.length===1&&f(r[0].n).startsWith(q)?r[0]:null);if(x){open(x,true);return}const w=all.filter(s=>f(s.n+(s.a||'')+(s.note||'')).includes(q));if(w.length)map.fitBounds(w.map(s=>[s.la,s.lo]),{padding:[50,50],maxZoom:13});else findPlace()},60)});
 const typeOf=n=>/방조제/.test(n)?'s':/방파제/.test(n)?'b':/(항|포구|선착장|부두)$/.test(n.trim())?'h':'r',inKR=(la,lo)=>la>32&&la<39.5&&lo>123&&lo<132.5;
 async function addFound(x){if(!db){findMsg='저장소에 연결되지 않아 추가하지 못했어요. 잠시 뒤 다시 눌러 주세요.';list();return}const id='s'+Date.now().toString(36),v={n:x.n.slice(0,60),t:typeOf(x.n),la:x.la,lo:x.lo,note:(x.via===1?`"${x.vn}"에서 가장 가까운 방파제 위치예요. 위성사진으로 확인하세요.`:x.via?`"${x.vn}" 위치예요. 실제 자리와 다를 수 있으니 위성사진으로 확인하세요.`:x.rough?'위치는 웹에서 찾은 대략이에요. 위성사진으로 확인하세요.':'이름으로 찾아 추가. 위치 자료: OpenStreetMap.')+(x.d?'\n'+x.d:''),bt:'',at:Date.now()};
  try{await db.doc('spots/'+id).set(v);found=[];findMsg='';$('q').value='';open({...v,id,my:1},true)}catch{findMsg='추가하지 못했어요. 다시 눌러 주세요.';list()}}
@@ -936,16 +940,19 @@ const dec=s=>{const o=[];let i=0,a=0,b=0;const g=()=>{let r=0,h=0,c;do{c=s.charC
  const dots=L.layerGroup().addTo(map),names=L.layerGroup().addTo(map);let sel=null;
  const dot=(s,o)=>L.circleMarker([s.la,s.lo],o).on('click',e=>{L.DomEvent.stop(e);open(s)}).addTo(dots);
  draw=()=>{const z=map.getZoom(),k=z<8?.62:z<10?.8:1.1,edge=sat?'#fff':C('--land');dots.clearLayers();
+  if(on.s&&z>=10)for(const x of SMS)L.polygon(x.p,{weight:1.5,color:edge,fillColor:C(SMC[x.d]),fillOpacity:.82}).on('click',e=>{L.DomEvent.stop(e);open(x)}).addTo(dots);
   if(on.w&&z>=9)for(const s of bws)dot(s,{radius:z>=12?5:2.6,weight:z>=12?1.5:0,color:edge,fillColor:sat?'#dfe7f5':C('--bw'),fillOpacity:1});
   if(on.z)for(const s of zones)dot(s,{radius:9*k,weight:3*k,color:C('--zone'),fillColor:C('--acc'),fillOpacity:.25,dashArray:'4 3'});
   const cs={};for(const t in TYPE)cs[t]=C(TYPE[t][1]);
   for(const s of spots)if(on[s.t])dot(s,{radius:7*k,weight:1.5,color:edge,fillColor:cs[s.t],fillOpacity:1});
   if(on.z)for(const s of spots)if(s.ban&&on[s.t]){L.circleMarker([s.la,s.lo],{radius:(s.ban.lv===2?11:10)*k,weight:(s.ban.lv===2?4:2.5)*k,color:C('--acc'),fill:false,interactive:false}).addTo(dots)}
+  if(on.s&&z>=11)for(const s of SMP)dot(s,{radius:z>=13?7:5,weight:2,color:edge,fillColor:cs.s,fillOpacity:1});
   if(on.m)for(const s of mine)dot(s,{radius:10*k,weight:3,color:edge,fillColor:C('--acc'),fillOpacity:1});
   if(sel)L.circleMarker([sel.la,sel.lo],{radius:17,weight:4,color:C('--acc'),fill:false,interactive:false}).addTo(dots);name()};
  draw.sel=s=>{sel=s;draw()};
- function name(){names.clearLayers();const z=map.getZoom(),b=map.getBounds(),used=[],put=(n,la,lo,c,side)=>{if(!b.contains([la,lo]))return;const p=map.latLngToContainerPoint([la,lo]),w=[...n].length*12.5+6,x=side?p.x+10:p.x-w/2,r=[x,p.y-9,x+w,p.y+9];if(used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]))return;used.push(r);L.marker([la,lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'lb '+c,iconSize:[0,0],html:el('span',{},n)})}).addTo(names)};
+ function name(){names.clearLayers();const z=map.getZoom(),b=map.getBounds(),used=[],put=(n,la,lo,c,side)=>{if(!b.contains([la,lo]))return;const p=map.latLngToContainerPoint([la,lo]),w=[...n].length*12.5+6,x=side>0?p.x+10:side?p.x-w-8:p.x-w/2,r=[x,p.y-9,x+w,p.y+9];if(used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]))return;used.push(r);L.marker([la,lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'lb '+c,iconSize:[0,0],html:el('span',{},n)})}).addTo(names)};
   if(on.m)for(const s of mine)if(z>=8)put(s.n,s.la,s.lo,'sp me',1);
+  if(on.s&&z>=12){for(const x of SMS)z<13?put(x.d,(x.p[2][0]+x.p[x.p.length-1][0])/2,(x.p[2][1]+x.p[x.p.length-1][1])/2,'sp lf',-1):put(x.d,x.la,x.lo,'dp'+(x.d==='8~9m'?' dk':''),0);for(const s of SMP)put(s.k,s.la,s.lo,'sp',1)}
   if(z>=9)for(const s of spots)if(on[s.t])put(s.n,s.la,s.lo,'sp',1);
   if(z>=8&&z<12)for(const l of labels)if(!l[3])put(l[0],l[1],l[2],'',0);
   if(z>=12)for(const l of labels)if(l[3])put(l[0],l[1],l[2],'',0);
