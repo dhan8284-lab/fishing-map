@@ -959,9 +959,12 @@ const dec=s=>{const o=[];let i=0,a=0,b=0;const g=()=>{let r=0,h=0,c;do{c=s.charC
  L.control.zoom({position:'topleft'}).addTo(map);L.control.scale({imperial:false}).addTo(map);map.attributionControl.setPrefix('').addAttribution('© OpenStreetMap contributors, SGIS·admdongkor');
  const probe=el('i',{style:'display:none'});document.body.append(probe);const C=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
  const lp=L.polygon(land.map(x=>[dec(x)]),{interactive:false,weight:1,fillOpacity:1,smoothFactor:.8}).addTo(map),bp=L.polyline(bord.map(dec),{interactive:false,weight:1}).addTo(map);
+ /* 새만금 방조제 선과 이어진 도로(고군산로, 동서로). OpenStreetMap 도로를 단순하게 줄인 선 */
+ const DIKE=dec("u~jzEucicWv]rLhQ`FhEn@`Ct@tlFx`BtRnFrd@`OdhEzqAzR`FpM~D`Ft@lLT~D|@tBjArAhAxPjSrX`XvjAdgAlAv@tDhAvBPvBCnSqCbC_AxAiAfTwUhEwDvBqA|u@qYfjEo_Blo@oVfWcJjcCy}@xKgE`B_A`DyCpCuEd]gp@dAsAZeA~@_BbE}FhJmIh{CgcCjFkE|BuCr@_@"),DRD=["wlsyE}o}bW?zIg@~AqCdDoAlCmChOs@~Ge@vOPfGh@bIh@jEhArFpJd^bCjFxA`BpA|@fEfAfNx@`Bj@pAv@xA|Af@r@h@xA~@tFT|SXhCtAnFzApClQ~YlCnDfD`ChRbHjDrB`DhChGjGdBxC`@nAl@hDJ|EShCeIht@kAfGeAbCqHhJkPpUkAdCQx@sBdWe@hCeDrM}@rFWdD[`m@", "gqoyEst_cWgr@i`DeB}GyFeQ_BcE}DmIy}BkwEsFuLoCeHkCeI{DwNaCuL}CeUw|AkgM"].map(dec),DNM=[['새만금 1호',35.7126,126.5443],['새만금 2호',35.77,126.5031],['새만금 3호',35.8305,126.4843],['새만금 4호',35.8815,126.5115]];
  const dots=L.layerGroup().addTo(map),names=L.layerGroup().addTo(map);let sel=null;
  const dot=(s,o)=>L.circleMarker([s.la,s.lo],o).on('click',e=>{L.DomEvent.stop(e);open(s)}).addTo(dots);
  draw=()=>{const z=map.getZoom(),k=z<8?.62:z<10?.8:1.1,edge=sat?'#fff':C('--land');dots.clearLayers();
+  if(z>=8){const w=z<9?2:z<11?3.5:z<12?5:z<13?6:8,st=document.querySelector('.mapbox').classList.contains('sat'),ln=(p,o)=>L.polyline(p,{interactive:false,lineCap:'butt',...o}).addTo(dots);if(z>=10)for(const p of DRD)ln(p,{weight:st?1.5:2.5,color:st?'#fff':C('--coast'),opacity:st?.6:1});ln(DIKE,{weight:st?w/2+1:w+2,color:st?'#fff':C('--coast'),opacity:st?.85:1});if(!st&&z>=9)ln(DIKE,{weight:w-1,color:C('--land')})}
   if(on.s&&z>=10)for(const x of SMS)L.polygon(x.p,{weight:1.5,color:edge,fillColor:C(SMC[x.d]),fillOpacity:.82}).on('click',e=>{L.DomEvent.stop(e);open(x)}).addTo(dots);
   if(on.w&&z>=9)for(const s of bws)dot(s,{radius:z>=12?5:2.6,weight:z>=12?1.5:0,color:edge,fillColor:sat?'#dfe7f5':C('--bw'),fillOpacity:1});
   if(on.z)for(const s of zones)dot(s,{radius:9*k,weight:3*k,color:C('--zone'),fillColor:C('--acc'),fillOpacity:.25,dashArray:'4 3'});
@@ -976,6 +979,7 @@ const dec=s=>{const o=[];let i=0,a=0,b=0;const g=()=>{let r=0,h=0,c;do{c=s.charC
   if(on.m)for(const s of mine)if(z>=8)put(s.n,s.la,s.lo,'sp me',1);
   if(on.s&&z>=12){for(const x of SMS)z<(/^\d/.test(x.d)?13:14)?put(x.d,(x.p[2][0]+x.p[x.p.length-1][0])/2,(x.p[2][1]+x.p[x.p.length-1][1])/2,'sp lf',-1):put(x.d,x.la,x.lo,'dp'+(x.d==='8~9m'||x.wn?' dk':''),0);for(const s of SMP)put(s.k,s.la,s.lo,'sp',1)}
   if(z>=9)for(const s of spots)if(on[s.t])put(s.n,s.la,s.lo,'sp',1);
+  if(z>=11)for(const[n,a,o]of DNM)put(n,a,o,'sp',1);
   if(z>=8&&z<12)for(const l of labels)if(!l[3])put(l[0],l[1],l[2],'',0);
   if(z>=12)for(const l of labels)if(l[3])put(l[0],l[1],l[2],'',0);
   if(z<8)for(const[n,a,o]of[['서해',36.2,125.2],['남해',33.95,128.2],['동해',37.4,130.0],['제주',33.38,126.55]])put(n,a,o,'big',0)}
